@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הקוריאנית של תמר</title>
+<meta name="claude:search" content="A Hebrew study app for a beginner learning Korean. Eighteen short chapters in three parts: reading the Hangul alphabet, 80 basic words in eight topics, and six basic grammar topics. Each chapter is read first and then tested, with Hebrew-letter pronunciation and a speaker button that reads Korean aloud. It also has a reading placement check, word flashcards, a letter chart and a final exam. Light notebook look with highlighter-marked key terms. Similar to a language-learning flashcard quiz app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Fredoka:wght@500;600;700&family=Noto+Sans+KR:wght@500;700&family=Noto+Sans+Hebrew:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one phone-width column. Home is a path of 18 chapters in three parts (reading, words, grammar); every chapter is read first, then tested. Korean text is LTR inside the RTL page. */
+:root{
+  --paper:#f3f1fa;--card:#ffffff;--ink:#1b1f3b;--soft:#565b7d;--line:#d9d4ee;
+  --accent:#5338c9;--accent-soft:#ebe6ff;--hl:#ffe45e;
+  --good:#136f4e;--good-bg:#dcf4e8;--bad:#b3263f;--bad-bg:#fde2e7;
+  --display:Fredoka,"Arial Rounded MT Bold","Arial Hebrew",Arial,sans-serif;
+  --body:Assistant,"Arial Hebrew",Arial,sans-serif;
+  --ko:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --he:"Noto Sans Hebrew","Arial Hebrew",Arial,sans-serif;
+  color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 var(--body);-webkit-tap-highlight-color:transparent;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+mark{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit;font-weight:700;padding:0 2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 56px}
+.num{font-variant-numeric:tabular-nums}
+.ko{font-family:var(--ko);font-weight:500}
+.he{font-family:var(--he);font-weight:500}
+.tile .s .he,.opt.right .he,.build b .he,.fin b .he,.wl .m .he{font-weight:700}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:12px;padding:14px 0 10px}
+.bar .back{border:0;background:var(--accent-soft);color:var(--accent);font-weight:700;border-radius:999px;padding:8px 16px;min-height:44px}
+.bar .where{font-size:15px;color:var(--soft);margin-inline-start:auto;text-align:end}
+
+/* home */
+.hero{padding:26px 0 8px}
+.hero h1{font-size:clamp(38px,11vw,58px);font-weight:700}
+.hero h1 span{background:linear-gradient(transparent 60%,var(--hl) 60%)}
+.hero .kosub{display:block;margin-top:6px;font-size:20px;color:var(--accent);font-weight:700}
+.hero p{margin-top:10px;color:var(--soft);max-width:46ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:18px 0 6px}
+.stat b{display:block;font-family:var(--display);font-size:34px;line-height:1;font-weight:600}
+.stat span{font-size:14px;color:var(--soft)}
+.meter{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:12px}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .3s}
+h2.sec{font-size:24px;font-weight:600;margin:34px 0 6px}
+p.secsub{font-size:15px;color:var(--soft);margin-bottom:14px}
+
+.spine{list-style:none;padding:0;position:relative;display:grid;gap:10px}
+.spine::before{content:"";position:absolute;inset-inline-start:17px;top:18px;bottom:18px;width:3px;background:var(--line);border-radius:3px}
+.st{position:relative;display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:stretch}
+.dot{position:relative;z-index:1;align-self:center;width:38px;height:38px;border-radius:50%;background:var(--card);border:3px solid var(--line);display:grid;place-items:center;font-family:var(--display);font-weight:600;font-size:17px;color:var(--soft)}
+.st.read .dot{border-color:var(--accent);color:var(--accent)}
+.st.done .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.stbtn{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;text-align:start;width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 16px;min-height:64px}
+.stbtn:hover{border-color:var(--accent)}
+.stbtn .t{font-family:var(--display);font-weight:600;font-size:19px;line-height:1.2}
+.stbtn .y{grid-column:1;font-size:14px;color:var(--soft)}
+.chip{grid-row:1/3;grid-column:2;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;background:var(--paper);color:var(--soft);white-space:nowrap}
+.chip.read{background:var(--accent-soft);color:var(--accent)}
+.chip.ok{background:var(--good-bg);color:var(--good)}
+.chip.mid{background:#fff3c4;color:#6a5200}
+
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tool{text-align:start;border:0;border-radius:14px;padding:16px;background:var(--ink);color:#fff;min-height:96px;display:grid;align-content:space-between;gap:8px}
+.tool b{font-family:var(--display);font-size:20px;font-weight:600}
+.tool span{font-size:14px;color:#cfd0e6}
+.tool.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.tool.alt span{color:var(--soft)}
+.tool:hover{outline:3px solid var(--hl);outline-offset:1px}
+.foot{margin-top:34px;font-size:14px;color:var(--soft)}
+
+/* panels */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px}
+.eyebrow{font-size:14px;font-weight:700;color:var(--accent)}
+.panel h2{font-size:26px;font-weight:600;margin:4px 0 12px}
+.panel h3{font-size:19px;font-weight:600;margin:18px 0 6px}
+.lesson p{margin-top:10px}
+.lesson ul,.lesson ol{margin-top:8px;padding-inline-start:22px;display:grid;gap:6px}
+.lesson .ko{font-size:1.12em}
+.tip{margin-top:14px;border-inline-start:5px solid var(--hl);background:#fffbe2;padding:10px 14px;border-radius:0 10px 10px 0;font-size:16.5px}
+.tip b{font-family:var(--display);font-weight:600}
+.steps{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.steps i{flex:1 1 14px;max-width:44px;height:6px;border-radius:6px;background:var(--line)}
+.steps i.on{background:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:8px 22px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:18px}
+.btn:hover{background:#412aa8}
+.btn.ghost{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.ghost:hover{background:var(--accent-soft)}
+.btn[disabled]{opacity:.45;cursor:default}
+.grow{margin-inline-start:auto}
+
+/* korean helpers */
+.say{display:inline-grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:var(--accent-soft);color:var(--accent);vertical-align:middle;margin-inline-start:6px;flex:none}
+.say:hover{background:var(--accent);color:#fff}
+.say svg{width:20px;height:20px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:12px}
+.tile{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 6px;display:grid;justify-items:center;align-content:center;gap:2px;min-height:100px;text-align:center}
+.tile:hover{border-color:var(--accent)}
+.tile .j{font-family:var(--ko);font-size:34px;line-height:1.15;font-weight:700}
+.tile .s{font-size:17px;font-weight:700}
+.tile .r{font-size:13px;color:var(--soft)}
+.tile .r .ko{font-size:14px}
+.peek .j{font-size:26px}
+.peek .rv{display:none;justify-items:center}
+.peek.open{background:var(--good-bg);border-color:var(--good)}
+.peek.open .rv{display:grid}
+.peek.open .hd{display:none}
+.peek .hd{font-size:13px;color:var(--accent);font-weight:700}
+.build{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;background:var(--paper);border-radius:12px}
+.build .ko{font-size:28px;font-weight:700}
+.build i{font-style:normal;color:var(--soft);font-size:22px}
+.build b{font-size:18px;margin-inline-start:auto}
+.ex{margin-top:12px;padding:12px 14px;background:var(--paper);border-radius:12px}
+.ex .kl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lesson .ex .kl .ko{font-size:23px;font-weight:700}
+.ex .tr{font-size:16.5px;color:var(--soft);margin-top:2px}
+.ex .me{font-weight:600}
+.parts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.parts>span{display:grid;text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff}
+.lesson .parts .ko{font-size:21px;font-weight:700}
+.parts small{color:var(--soft);font-size:14px}
+.caption{font-size:14px;color:var(--soft);margin-top:4px}
+.fin{display:grid;gap:6px;margin-top:10px}
+.fin>div{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff;align-items:center}
+.lesson .fin .ko{font-size:22px;letter-spacing:4px}
+.fin b{font-size:18px}
+.wl{list-style:none;padding:0!important;margin-top:12px;display:grid;gap:8px}
+.wl li{display:grid;grid-template-columns:minmax(80px,auto) 1fr 40px;gap:2px 12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.lesson .wl .k{font-size:24px;font-weight:700}
+.wl .m{font-weight:700;line-height:1.3}
+.wl .h{display:block;font-size:16.5px;color:var(--soft);font-weight:400}
+.wl .x{display:block;font-size:14px;color:var(--accent)}
+
+/* quiz */
+.qtext{font-family:var(--display);font-weight:600;font-size:22px;line-height:1.3;margin:6px 0 16px}
+.qtext .ko{font-size:1.15em;font-weight:700}
+.kline{font-size:26px;font-weight:700;margin:-6px 0 16px;text-align:center;background:var(--paper);border-radius:12px;padding:12px}
+.kline .ko{font-weight:700}
+.opts{display:grid;gap:10px}
+.opt{text-align:start;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;min-height:54px;font-size:18px;line-height:1.4}
+.opt .ko{font-size:21px}
+.opt:hover:not([disabled]){border-color:var(--accent);background:var(--accent-soft)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--good);background:var(--good-bg);color:var(--good);font-weight:700}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--paper)}
+.fb b{font-family:var(--display);font-weight:600}
+.fb.good b{color:var(--good)}.fb.bad b{color:var(--bad)}
+.fb .say{margin-inline-start:8px}
+.ord{display:grid;gap:8px}
+.ord .opt{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center}
+.ord .opt>.ko{justify-self:right}
+.ord .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--paper);font-family:var(--display);font-weight:600}
+.ord .opt.picked{border-color:var(--accent);background:var(--accent-soft)}
+.ord .opt.picked .n{background:var(--accent);color:#fff}
+.built{min-height:54px;margin:0 0 12px;padding:10px 14px;border:2px dashed var(--line);border-radius:12px;font-size:22px;text-align:center}
+.built .ko{font-weight:700}
+.hint{font-size:15px;color:var(--soft);margin-bottom:10px}
+.score{font-family:var(--display);font-size:64px;font-weight:700;line-height:1;color:var(--accent)}
+.miss{margin-top:12px;display:grid;gap:10px}
+.miss div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.miss b,.miss .kq{display:block}
+.miss .kq{font-size:20px;margin-top:4px}
+.miss .a{display:block;color:var(--good);font-weight:700}
+.miss small{display:block;color:var(--soft);font-size:15px}
+.bars{display:grid;gap:8px;margin-top:12px}
+.bars div{display:grid;grid-template-columns:1fr 54px;gap:10px;align-items:center;font-size:15px}
+.bars .m{grid-column:1/3;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.bars .m i{display:block;height:100%;background:var(--accent)}
+.bars .low .m i{background:var(--bad)}
+
+/* flashcards */
+.fc{min-height:240px;display:grid;align-content:center;justify-items:center;gap:10px;text-align:center;border:2px dashed var(--line);border-radius:16px;padding:22px 18px;background:var(--card)}
+.fc .term{font-family:var(--display);font-weight:700;font-size:30px;line-height:1.2}
+.fc .term.ko{font-family:var(--ko);font-size:42px}
+.fc .def{font-size:19px}
+.fc .def .h{display:block;color:var(--soft);font-size:17px}
+.fc small{color:var(--soft)}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:999px;padding:3px;gap:3px;margin-bottom:12px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;min-height:40px;font-size:15px;font-weight:700;color:var(--soft)}
+.seg button.on{background:var(--accent);color:#fff}
+
+.toast{position:fixed;inset-inline:16px;bottom:16px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;font-size:15px;z-index:9;box-shadow:0 6px 24px rgba(27,31,59,.25)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+/* ---------- כלים קטנים לכתיבת החומר ---------- */
+const SPK=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const k=s=>`<span class="ko" lang="ko" dir="ltr">${s}</span>`;
+const sy=s=>`<button class="say" data-act="say" data-t="${s}" aria-label="להשמיע">${SPK}</button>`;
+const ks=s=>k(s)+sy(s);
+const ex=(ko,tr,me)=>`<div class="ex"><div class="kl">${k(ko)}${sy(ko)}</div><div class="tr">${tr}</div><div class="me">${me}</div></div>`;
+const tiles=arr=>`<div class="tiles">${arr.map(([big,t,s,r])=>`<button class="tile" data-act="say" data-t="${t}"><span class="j" lang="ko">${big}</span><span class="s">${s}</span><span class="r">${big===t?'':k(t)+' · '}${r}</span></button>`).join('')}</div>`;
+const peek=arr=>`<div class="tiles">${arr.map(([w,h,m])=>`<button class="tile peek" data-act="peek" data-t="${w}"><span class="j" lang="ko">${w}</span><span class="rv"><span class="s">${h}</span><span class="r">${m||''}</span></span><span class="hd">לבדוק</span></button>`).join('')}</div>`;
+const parts=arr=>`<div class="parts" dir="ltr">${arr.map(([w,m])=>`<span>${k(w)}<small dir="rtl">${m}</small></span>`).join('')}</div><p class="caption">בקוריאנית קוראים משמאל לימין.</p>`;
+const build=(letters,res,heb)=>`<div class="build" dir="ltr">${letters.map(l=>k(l)).join('<i>+</i>')}<i>=</i>${k(res)}${sy(res)}<b dir="rtl">${heb}</b></div>`;
+const fin=rows=>`<div class="fin">${rows.map(([a,b])=>`<div><span>${k(a)}</span><b>${b}</b></div>`).join('')}</div>`;
+
+/* ---------- מאגרי קריאה: [הברה או מילה, הגייה בעברית, פירוש] ---------- */
+const VOW=[['ㅏ','아','אַ','a'],['ㅑ','야','יַ','ya'],['ㅓ','어','אוֹ פתוחה','eo'],['ㅕ','여','יוֹ פתוחה','yeo'],['ㅗ','오','אוֹ עגולה','o'],['ㅛ','요','יוֹ עגולה','yo'],['ㅜ','우','אוּ','u'],['ㅠ','유','יוּ','yu'],['ㅡ','으','אְ','eu'],['ㅣ','이','אִי','i']];
+const CON1=[['ㄱ','가','ג','g/k'],['ㄴ','나','נ','n'],['ㄷ','다','ד','d/t'],['ㄹ','라','ר / ל','r/l'],['ㅁ','마','מ','m'],['ㅂ','바','בּ','b/p'],['ㅅ','사','ס','s'],['ㅇ','아','שקטה','בסוף: נג'],['ㅈ','자','ג׳','j'],['ㅎ','하','ה','h']];
+const CON2=[['ㅋ','카','ק','k + אוויר'],['ㅌ','타','ט','t + אוויר'],['ㅍ','파','פּ','p + אוויר'],['ㅊ','차','צ׳','ch + אוויר']];
+const TNS=[['ㄲ','까','ק חדה','kk'],['ㄸ','따','ט חדה','tt'],['ㅃ','빠','פּ חדה','pp'],['ㅆ','싸','ס חדה','ss'],['ㅉ','짜','צ׳ חדה','jj']];
+const CMP=[['ㅐ','애','אֶ','ae'],['ㅔ','에','אֶ','e'],['ㅒ','얘','יֶ','yae'],['ㅖ','예','יֶ','ye'],['ㅘ','와','וַ','wa'],['ㅝ','워','ווֹ','wo'],['ㅙ','왜','וֶ','wae'],['ㅚ','외','וֶ','oe'],['ㅞ','웨','וֶ','we'],['ㅟ','위','וִי','wi'],['ㅢ','의','אְ־אִי','ui']];
+const P_VOW=VOW.map(v=>[v[1],v[2]]);
+const P_SYL=[['가','גַ'],['나','נַ'],['다','דַ'],['라','רַ'],['마','מַ'],['바','בַּ'],['사','סַ'],['자','גַ׳'],['차','צַ׳'],['카','קַ'],['타','טַ'],['파','פַּ'],['하','הַ'],['고','גוֹ'],['누','נוּ'],['미','מִי'],['드','דְ'],['호','הוֹ'],['주','ג׳וּ'],['키','קִי'],['토','טוֹ'],['비','בִּי'],['루','רוּ'],['시','שִי']];
+const P_OPEN=[['나무','נַ·מוּ','עץ'],['바다','בַּ·דַה','ים'],['우유','אוּ·יוּ','חלב'],['아이','אַ·אִי','ילד'],['오이','אוֹ·אִי','מלפפון'],['하나','הַ·נַה','אחת'],['커피','קוֹ·פִּי','קפה'],['고기','גוֹ·גִי','בשר']];
+const P_BAT=[['밥','בַּפּ','אורז, ארוחה'],['물','מוּל','מים'],['김치','גִים·צִ׳י','קימצ׳י'],['한국','הַן·גוּק','קוריאה'],['사랑','סַ·רַנג','אהבה'],['서울','סוֹ·אוּל','סיאול'],['엄마','אוֹם·מַה','אמא'],['친구','צִ׳ין·גוּ','חבר, חברה'],['가방','גַ·בַּנג','תיק'],['라면','רַ·מְיוֹן','ראמן'],['집','גִ׳יפּ','בית'],['책','צֶ׳ק','ספר'],['옷','אוֹת','בגדים'],['한국어','הַן·גוּ·גוֹ','קוריאנית'],['음악','אְ·מַק','מוזיקה'],['선생님','סוֹן·סֶנג·נִים','מורה']];
+const P_TNS=[['아빠','אַ·פַּה','אבא'],['오빠','אוֹ·פַּה','אח גדול'],['빵','פַּנג','לחם'],['떡볶이','טוֹק·פּוֹ·קִי','טטאוקבוקי'],['개','גֶה','כלב'],['사과','סַ·גְוַה','תפוח'],['돼지','דְוֶ·גִ׳י','חזיר'],['왜','וֶה','למה'],['뭐','מְווֹ','מה'],['귀','גְוִי','אוזן'],['싸요','סַ·יוֹ','זול'],['예뻐요','יֶ·פּוֹ·יוֹ','יפה']];
+
+/* ---------- החומר: 18 פרקים בשלושה חלקים.
+   read ו‑grammar: כרטיסי לימוד (cards) ושאלות (q). בשאלה רגילה התשובה הראשונה במערך a היא הנכונה.
+   tf: נכון או לא נכון. ord: מילים בסדר הנכון של המשפט. ko: משפט בקוריאנית בשורה משלו. say: מה להשמיע אחרי התשובה.
+   auto: שאלות קריאה שנוצרות מהמאגרים. words: רשימת מילים [קוריאנית, הגייה, פירוש, צורת הווה]. ---------- */
+const SECS=[
+{id:'read',t:'קריאה',d:'האלפבית הקוריאני, הנגול, מהאות הראשונה ועד קריאת מילים.'},
+{id:'words',t:'80 מילים',d:'שמונה נושאים, בכל אחד 10 מילים.'},
+{id:'grammar',t:'דקדוק',d:'שישה נושאים: מסדר המילים ועד שאלות ושלילה.'}];
+
+const UNITS=[
+/* ===== קריאה ===== */
+{id:'r1',sec:'read',t:`האותיות והתנועות`,y:`איך בנויה הברה, ו‑10 התנועות הבסיסיות`,
+cards:[
+{h:`הנגול: אלפבית של 24 אותיות`,b:`<p>הכתב הקוריאני נקרא <mark>הנגול</mark> (${k('한글')}). הוא לא ציורים ולא סימן לכל מילה, אלא <mark>אלפבית</mark>: 14 עיצורים ו‑10 תנועות בסיסיות.</p>
+<p>ההבדל מעברית: האותיות לא עומדות בשורה. כל <mark>הברה</mark> נכתבת בריבוע אחד, משתיים או שלוש אותיות:</p>
+${build(['ㅎ','ㅏ','ㄴ'],'한','ה + אַ + נ = הַן')}
+<p>קוראים <mark>משמאל לימין</mark>, כמו באנגלית.</p>
+<div class="tip"><b>כדאי לדעת:</b> את הנגול המציא המלך <mark>סג׳ונג</mark> במאה ה‑15, כדי שגם אנשים פשוטים יוכלו לקרוא ולכתוב. אומרים שאפשר ללמוד אותו בבוקר אחד.</div>`},
+{h:`ㅇ: האות השקטה`,b:`<p>בקוריאנית כל הברה מתחילה בעיצור. כשההברה מתחילה בתנועה, כותבים לפניה ${k('ㅇ')}, והיא <mark>לא נשמעת</mark>, כמו א בעברית.</p>
+${build(['ㅇ','ㅏ'],'아','אַ')}
+${build(['ㅇ','ㅗ'],'오','אוֹ')}
+<p>בסוף הברה ${k('ㅇ')} דווקא נשמעת: <mark>״נג״</mark>, כמו בסוף ״פינג־פונג״. נגיע לזה בפרק 3.</p>`},
+{h:`10 התנועות הבסיסיות`,b:`<p>לחצי על כל תנועה כדי לשמוע אותה. כל אחת כתובה כאן עם ${k('ㅇ')} השקטה.</p>
+${tiles(VOW)}
+<ul><li><b>תנועה עומדת</b> (${k('ㅏ ㅑ ㅓ ㅕ ㅣ')}) נכתבת <mark>מימין לעיצור</mark>: ${k('가')}.</li>
+<li><b>תנועה שוכבת</b> (${k('ㅗ ㅛ ㅜ ㅠ ㅡ')}) נכתבת <mark>מתחת לעיצור</mark>: ${k('고')}.</li>
+<li><b>קו נוסף = י:</b> ${k('ㅏ')} (אַ) הופכת ל‑${k('ㅑ')} (יַ), ו‑${k('ㅗ')} (אוֹ) הופכת ל‑${k('ㅛ')} (יוֹ).</li></ul>`},
+{h:`שתי תנועות ״אוֹ״, ותנועה אחת מוזרה`,b:`<p>בעברית יש ״אוֹ״ אחת. בקוריאנית יש שתיים, ובדף הזה שתיהן כתובות ״וֹ״:</p>
+<ul><li>${ks('어')} <b>אוֹ פתוחה:</b> פה פתוח ורפוי, קצת בין ״אוֹ״ ל״אַ״.</li>
+<li>${ks('오')} <b>אוֹ עגולה:</b> שפתיים עגולות, ״אוֹ״ רגילה.</li></ul>
+<p>${ks('으')} נכתבת כאן ״אְ״: צליל קצר, עם שפתיים מתוחות לצדדים, כמו בחיוך.</p>
+<div class="tip"><b>חשוב:</b> ההגייה באותיות עבריות היא רק קירוב. את הצליל האמיתי שומעים ברמקול.</div>`}
+],
+q:[
+{q:`כמה אותיות בסיסיות יש בהנגול?`,a:[`24`,`10`,`50`,`יותר מ‑2,000`],e:`14 עיצורים ו‑10 תנועות.`},
+{q:`מה עושה ㅇ בתחילת הברה?`,a:[`היא שקטה, ורק שומרת מקום לפני התנועה`,`היא נשמעת כמו נ`,`היא נשמעת כמו ה`,`היא מסמנת שאלה`],e:`כמו א בעברית: 아 = אַ.`},
+{q:`באיזה כיוון קוראים קוריאנית?`,a:[`משמאל לימין`,`מימין לשמאל`,`רק מלמעלה למטה`,`בכל כיוון שרוצים`],e:`כל הברה היא ריבוע, והריבועים באים משמאל לימין.`},
+{q:`איפה כותבים את התנועה ㅗ?`,a:[`מתחת לעיצור`,`מימין לעיצור`,`משמאל לעיצור`,`מעל העיצור`],e:`ㅗ היא תנועה שוכבת, ולכן מתחת: 고.`},
+{q:`קו נוסף בתנועה מוסיף צליל י: ㅏ (אַ) הופכת ל‑ㅑ (יַ).`,tf:true,e:`נכון. כך גם ㅓ ו‑ㅕ, ㅗ ו‑ㅛ, ㅜ ו‑ㅠ.`}
+],auto:[['vow',6]]},
+
+{id:'r2',sec:'read',t:`14 העיצורים`,y:`העיצורים הבסיסיים, והברות ראשונות`,
+cards:[
+{h:`עשרה עיצורים רגילים`,b:`<p>כל עיצור כתוב כאן עם ${k('ㅏ')}, כדי שאפשר יהיה לשמוע אותו. לחצי כדי לשמוע.</p>
+${tiles(CON1)}
+<ul><li>${k('ㄱ ㄷ ㅂ ㅈ')} נשמעות <mark>רכות</mark>: בין ג ל‑ק, בין ד ל‑ט, בין ב ל‑פּ.</li>
+<li>${k('ㄹ')} היא <mark>ר</mark> בין תנועות, ו<mark>ל</mark> בסוף הברה.</li>
+<li>${k('ㅅ')} היא ס, אבל לפני ${k('ㅣ')} היא <mark>ש</mark>: ${ks('시')} = שִי.</li></ul>`},
+{h:`ארבעה עיצורים עם אוויר`,b:`<p>את העיצורים האלה אומרים עם <mark>נשיפת אוויר חזקה</mark>. כל אחד דומה לאח הרך שלו, עם קו נוסף:</p>
+${tiles(CON2)}
+<ul><li>${k('ㄱ')} (ג), ועם קו נוסף: ${k('ㅋ')} (ק)</li>
+<li>${k('ㄷ')} (ד), ועם קו נוסף: ${k('ㅌ')} (ט)</li>
+<li>${k('ㅈ')} (ג׳), ועם קו נוסף: ${k('ㅊ')} (צ׳)</li></ul>
+<div class="tip"><b>נסי:</b> שימי יד מול הפה. ב‑${k('카')} מרגישים אוויר על היד, וב‑${k('가')} כמעט לא.</div>`},
+{h:`קוראים הברות ומילים`,b:`<p>עכשיו לבד: נסי לקרוא כל מילה בקול, ורק אז לחצי כדי לבדוק ולשמוע.</p>
+${peek(P_OPEN)}`}
+],
+q:[
+{q:`איך נשמעת ㅅ לפני ㅣ?`,a:[`ש: 시 = שִי`,`ס: 시 = סִי`,`צ׳: 시 = צִ׳י`,`היא שקטה`],e:`ㅅ היא ס, אבל לפני ㅣ היא נשמעת ש.`,say:`시`},
+{q:`מה ההבדל בין ㄱ ל‑ㅋ?`,a:[`את ㅋ אומרים עם נשיפת אוויר חזקה`,`אין שום הבדל`,`ㅋ שקטה`,`ㄱ באה רק בסוף מילה`],e:`ㅋ = ק עם אוויר. ㄱ רכה, בין ג ל‑ק.`},
+{q:`איך נשמעת ㄹ בין שתי תנועות?`,a:[`ר`,`ל`,`נ`,`ד`],e:`בין תנועות ㄹ היא ר (사랑 = סַ·רַנג), ובסוף הברה ל (물 = מוּל).`}
+],auto:[['syl',7],['open',2]]},
+
+{id:'r3',sec:'read',t:`עיצור בסוף ההברה`,y:`הברות של שלוש אותיות, וקריאת מילים`,
+cards:[
+{h:`האות שלמטה`,b:`<p>הרבה הברות נגמרות בעיצור. הוא נכתב <mark>בתחתית הריבוע</mark>, וקוראים לו <mark>באצ׳ים</mark> (${k('받침')}, ״משענת״).</p>
+${build(['ㅂ','ㅏ','ㅂ'],'밥','בַּפּ (אורז)')}
+${build(['ㅁ','ㅜ','ㄹ'],'물','מוּל (מים)')}
+${build(['ㅎ','ㅏ','ㄴ'],'한','הַן')}`},
+{h:`בסוף הברה: רק 7 צלילים`,b:`<p>בסוף הברה הרבה עיצורים נשמעים אותו דבר. יש רק <mark>7 צלילים</mark>:</p>
+${fin([['ㄱ ㅋ ㄲ','ק'],['ㄴ','נ'],['ㄷ ㅅ ㅆ ㅈ ㅊ ㅌ ㅎ','ת'],['ㄹ','ל'],['ㅁ','מ'],['ㅂ ㅍ','פּ'],['ㅇ','נג']])}
+<p>למשל: ${ks('옷')} (בגדים) נשמעת <mark>אוֹת</mark>, ולא ״אוֹס״.</p>`},
+{h:`העיצור עובר הלאה`,b:`<p>כשההברה הבאה מתחילה ב‑${k('ㅇ')} השקטה, העיצור שבסוף <mark>עובר אליה</mark>:</p>
+${ex('한국어','הַן·גוּ·גוֹ, ולא ״הַן·גוּק·אוֹ״','קוריאנית (השפה)')}
+${ex('음악','אְ·מַק','מוזיקה')}
+${ex('먹어요','מוֹ·גוֹ·יוֹ','אוכלת')}
+<div class="tip"><b>זה כמו בעברית מדוברת:</b> כשמדברים מהר, מילים מתחברות. בקוריאנית זה קורה תמיד.</div>`},
+{h:`תרגול: קוראים מילים`,b:`<p>נסי לקרוא כל מילה בקול, ורק אז לחצי כדי לבדוק ולשמוע. חלק מהמילים יופיעו שוב בפרקי המילים.</p>
+${peek(P_BAT)}`}
+],
+q:[
+{q:`איזו אות יושבת בתחתית ההברה 한?`,a:[`ㄴ`,`ㅎ`,`ㅏ`,`ㅇ`],e:`한 = ㅎ + ㅏ + ㄴ. ה‑ㄴ שלמטה היא העיצור שבסוף ההברה.`},
+{q:`כמה צלילים שונים יכולים להישמע בסוף הברה?`,a:[`7`,`14`,`24`,`2`],e:`ק, נ, ת, ל, מ, פּ ו״נג״.`},
+{q:`איך נשמעת המילה 옷 (בגדים)?`,a:[`אוֹת`,`אוֹס`,`אוֹש`,`אוּס`],e:`ㅅ בסוף הברה נשמעת ת.`,say:`옷`},
+{q:`איך נשמעת המילה 한국어 (קוריאנית)?`,a:[`הַן·גוּ·גוֹ`,`הַן·גוּק·אוֹ`,`הַנג·גוּ·גוֹ`,`הַ·נוּק·אוֹ`],e:`ה‑ㄱ שבסוף 국 עוברת להברה הבאה, שמתחילה ב‑ㅇ השקטה.`,say:`한국어`},
+{q:`בסוף הברה, ㅇ שקטה.`,tf:false,e:`לא נכון. בסוף הברה ㅇ נשמעת ״נג״: 사랑 = סַ·רַנג.`,say:`사랑`}
+],auto:[['bat',6]]},
+
+{id:'r4',sec:'read',t:`עיצורים חדים ותנועות כפולות`,y:`ㄲ ㄸ ㅃ ㅆ ㅉ, ותנועות שמחוברות משתיים`,
+cards:[
+{h:`חמישה עיצורים חדים`,b:`<p>עיצור כפול <mark>לא נאמר פעמיים</mark>. אומרים אותו <mark>חד ומתוח, בלי אוויר</mark>, כמו ק או ט שנאמרות בכוח.</p>
+${tiles(TNS)}
+<h3>שלוש מילים, שלושה צלילים</h3>
+<p>שימי לב כמה ההבדל חשוב:</p>
+<ul><li>${ks('불')} בּוּל: אש (רך)</li><li>${ks('풀')} פּוּל: דשא (עם אוויר)</li><li>${ks('뿔')} פּוּל: קרן (חד)</li></ul>
+<div class="tip"><b>בעברית אי אפשר לכתוב את ההבדל.</b> לכן כאן הרמקול הכי חשוב.</div>`},
+{h:`תנועות מחוברות`,b:`<p>יש עוד 11 תנועות, וכולן בנויות מהתנועות שכבר למדת:</p>
+${tiles(CMP)}
+<ul><li>${k('ㅐ')} ו‑${k('ㅔ')}: היום כמעט כל הקוריאנים אומרים את שתיהן <mark>אֶ</mark>.</li>
+<li>${k('ㅘ')} = ${k('ㅗ')} + ${k('ㅏ')}: אוֹ + אַ, מהר = <mark>וַ</mark>.</li>
+<li>${k('ㅝ')} = ${k('ㅜ')} + ${k('ㅓ')}: אוּ + אוֹ, מהר = <mark>ווֹ</mark>.</li></ul>`},
+{h:`תרגול: קוראים מילים`,b:`<p>נסי לקרוא כל מילה בקול, ורק אז לחצי כדי לבדוק ולשמוע.</p>
+${peek(P_TNS)}`}
+],
+q:[
+{q:`מה מיוחד בעיצורים ㄲ ㄸ ㅃ ㅆ ㅉ?`,a:[`אומרים אותם חד ומתוח, בלי אוויר`,`הם שקטים`,`אומרים אותם פעמיים`,`הם באים רק בסוף מילה`],e:`עיצור כפול = צליל חד. לא אומרים אותו פעמיים.`},
+{q:`ממה בנויה התנועה ㅘ?`,a:[`ㅗ + ㅏ (אוֹ + אַ = וַ)`,`ㅜ + ㅓ`,`ㅏ + ㅣ`,`ㅡ + ㅣ`],e:`ㅗ ואחריה ㅏ, מהר: וַ.`,say:`와`},
+{q:`איך נשמעות היום ㅐ ו‑ㅔ?`,a:[`כמעט אותו דבר: אֶ`,`אחת אַ ואחת אִי`,`אחת מהן שקטה`,`ㅐ = אוֹ, ㅔ = אוּ`],e:`פעם היה ביניהן הבדל. היום רוב הקוריאנים אומרים את שתיהן ״אֶ״.`},
+{q:`מה פירוש 불, 풀 ו‑뿔?`,a:[`אש, דשא, קרן: שלוש מילים שונות`,`אותה מילה בשלוש צורות`,`אש, אש גדולה, אש קטנה`,`שלוש דרכים לכתוב ״אש״`],e:`ההבדל בין רך, עם אוויר וחד משנה את המילה.`}
+],auto:[['tns',6]]},
+
+/* ===== 80 מילים ===== */
+{id:'w1',sec:'words',t:`ברכות ומילים שימושיות`,y:`안녕하세요, 감사합니다 ועוד`,
+words:[['안녕하세요','אַן·נְיוֹנג·הַ·סֶ·יוֹ','שלום (בנימוס)'],['감사합니다','גַם·סַ·הַם·נִי·דַה','תודה (רשמי)'],['고마워요','גוֹ·מַ·ווֹ·יוֹ','תודה (פחות רשמי)'],['네','נֶה','כן'],['아니요','אַ·נִי·יוֹ','לא'],['죄송합니다','ג׳וֶה·סוֹנג·הַם·נִי·דַה','סליחה, אני מצטערת'],['괜찮아요','גְוֶן·צַ׳·נַ·יוֹ','זה בסדר'],['안녕히 가세요','אַן·נְיוֹנג·הִי גַ·סֶ·יוֹ','להתראות (למי שהולך)'],['반가워요','בַּן·גַ·ווֹ·יוֹ','נעים להכיר'],['잘 자요','גַ׳ל גַ׳·יוֹ','לילה טוב']],
+note:{h:`נימוס זה חלק מהשפה`,b:`<p>בקוריאנית המילים משתנות לפי <mark>עם מי מדברים</mark>. מילה שנגמרת ב‑${k('요')} או ב‑${k('니다')} היא מנומסת.</p>
+<ul><li>${ks('감사합니다')} רשמית יותר מ‑${ks('고마워요')}.</li>
+<li>עם חברים בני אותו גיל מורידים את הנימוס: ${ks('안녕')} = היי.</li>
+<li>עם מבוגרים ועם מי שלא מכירים: תמיד עם ${k('요')}.</li></ul>
+<div class="tip"><b>ואם את זו שהולכת?</b> ${k('안녕히 가세요')} אומרים למי שהולך. למי שנשאר אומרים ${ks('안녕히 계세요')}.</div>`}},
+
+{id:'w2',sec:'words',t:`מספרים 1–10, השיטה הסינית`,y:`일, 이, 삼… לתאריכים, לכסף ולטלפון`,qs:` (בשיטה הסינית)`,
+words:[['일','אִיל','1'],['이','אִי','2'],['삼','סַם','3'],['사','סַה','4'],['오','אוֹ','5'],['육','יוּק','6'],['칠','צִ׳יל','7'],['팔','פַּל','8'],['구','גוּ','9'],['십','שִיפּ','10']],
+note:{h:`שתי שיטות ספירה`,b:`<p>בקוריאנית יש <mark>שתי שיטות</mark> לספור. זו הראשונה, שהגיעה מסינית. משתמשים בה ל<mark>תאריכים, כסף, מספרי טלפון ודקות</mark>.</p>
+<h3>מספרים גדולים: כמו קוביות</h3>
+<ul><li>11 = 10 + 1 = ${ks('십일')}</li><li>20 = 2 × 10 = ${ks('이십')}</li><li>25 = 2 × 10 + 5 = ${ks('이십오')}</li></ul>
+<div class="tip"><b>שימי לב:</b> ${k('이')} היא גם ״2״ וגם מילים אחרות. ההקשר מגלה מה הכוונה.</div>`}},
+
+{id:'w3',sec:'words',t:`מספרים 1–10, השיטה הקוריאנית`,y:`하나, 둘, 셋… לספירת דברים, לגיל ולשעות`,qs:` (בשיטה הקוריאנית)`,
+words:[['하나','הַ·נַה','1'],['둘','דוּל','2'],['셋','סֶת','3'],['넷','נֶת','4'],['다섯','דַ·סוֹת','5'],['여섯','יוֹ·סוֹת','6'],['일곱','אִיל·גוֹפּ','7'],['여덟','יוֹ·דוֹל','8'],['아홉','אַ·הוֹפּ','9'],['열','יוֹל','10']],
+note:{h:`מתי משתמשים בשיטה הזאת?`,b:`<p>בשיטה הקוריאנית סופרים <mark>דברים</mark>, אומרים <mark>גיל</mark> ואומרים <mark>שעה</mark>.</p>
+<ul><li>15 = 10 + 5 = ${ks('열다섯')}</li><li>בת 15 = ${ks('열다섯 살')}</li></ul>
+<div class="tip"><b>קיצור:</b> לפני מילה שסופרת דברים, 1 עד 4 מתקצרות: ${k('하나')} ← ${k('한')}, ${k('둘')} ← ${k('두')}, ${k('셋')} ← ${k('세')}, ${k('넷')} ← ${k('네')}. למשל ${ks('두 시')} = השעה שתיים.</div>`}},
+
+{id:'w4',sec:'words',t:`משפחה ואנשים`,y:`엄마, 아빠, 언니, 친구…`,
+words:[['엄마','אוֹם·מַה','אמא'],['아빠','אַ·פַּה','אבא'],['언니','אוֹן·נִי','אחות גדולה (כשבת מדברת)'],['오빠','אוֹ·פַּה','אח גדול (כשבת מדברת)'],['동생','דוֹנג·סֶנג','אח קטן או אחות קטנה'],['할머니','הַל·מוֹ·נִי','סבתא'],['할아버지','הַ·רַ·בּוֹ·גִ׳י','סבא'],['친구','צִ׳ין·גוּ','חבר, חברה'],['사람','סַ·רַם','בן אדם'],['선생님','סוֹן·סֶנג·נִים','מורה']],
+note:{h:`בנות אומרות 언니, בנים אומרים 누나`,b:`<p>המילה לאח או לאחות גדולים <mark>תלויה במי שמדבר</mark>:</p>
+<ul><li>בת אומרת ${ks('언니')} (אחות גדולה) ו‑${ks('오빠')} (אח גדול).</li>
+<li>בן אומר ${ks('누나')} (אחות גדולה) ו‑${ks('형')} (אח גדול).</li></ul>
+<p>בקוריאה קוראים כך גם <mark>לחברים מבוגרים יותר</mark>, ולא בשם הפרטי.</p>
+<div class="tip"><b>הסיומת ${k('님')}</b> מוסיפה כבוד. לכן ${k('선생님')} ולא רק ${k('선생')}.</div>`}},
+
+{id:'w5',sec:'words',t:`אוכל ושתייה`,y:`밥, 물, 김치, 라면…`,
+words:[['밥','בַּפּ','אורז, וגם ארוחה'],['물','מוּל','מים'],['김치','גִים·צִ׳י','קימצ׳י (כרוב חריף)'],['라면','רַ·מְיוֹן','ראמן, אטריות'],['빵','פַּנג','לחם'],['우유','אוּ·יוּ','חלב'],['사과','סַ·גְוַה','תפוח'],['커피','קוֹ·פִּי','קפה'],['떡볶이','טוֹק·פּוֹ·קִי','עוגות אורז ברוטב חריף'],['맛있어요','מַ·שִי·סוֹ·יוֹ','טעים!']],
+note:{h:`״אכלת?״ במקום ״מה שלומך?״`,b:`<p>${k('밥')} הוא אורז, אבל גם <mark>ארוחה</mark>. קוריאנים שואלים הרבה:</p>
+${ex('밥 먹었어요?','בַּפּ מוֹ·גוֹ·סוֹ·יוֹ','אכלת? (בערך כמו ״מה שלומך?״)')}
+<p>ואחרי אוכל טוב אומרים ${ks('맛있어요')}: טעים!</p>`}},
+
+{id:'w6',sec:'words',t:`בית ספר ודברים סביבי`,y:`학교, 책, 숙제, 시험…`,
+words:[['학교','הַק·קְיוֹ','בית ספר'],['학생','הַק·סֶנג','תלמיד, תלמידה'],['책','צֶ׳ק','ספר'],['공책','גוֹנג·צֶ׳ק','מחברת'],['연필','יוֹן·פִּיל','עיפרון'],['가방','גַ·בַּנג','תיק'],['숙제','סוּק·צֶ׳ה','שיעורי בית'],['시험','שִי·הוֹם','מבחן'],['한국어','הַן·גוּ·גוֹ','קוריאנית (השפה)'],['집','גִ׳יפּ','בית']],
+note:{h:`איך בנויה המילה ״קוריאנית״`,b:`<p>${k('한국')} = קוריאה, ו‑${k('어')} = שפה. ביחד: ${ks('한국어')}, השפה הקוריאנית.</p>
+<p>כך בנויות גם שפות אחרות:</p>
+<ul><li>${ks('영어')} = אנגלית</li><li>${ks('히브리어')} = עברית</li></ul>`}},
+
+{id:'w7',sec:'words',t:`ימי השבוע והזמן`,y:`월요일… 일요일, היום, מחר, אתמול`,
+words:[['월요일','ווֹ·רְיוֹ·אִיל','יום שני'],['화요일','הְוַה·יוֹ·אִיל','יום שלישי'],['수요일','סוּ·יוֹ·אִיל','יום רביעי'],['목요일','מוֹ·גְיוֹ·אִיל','יום חמישי'],['금요일','גְ·מְיוֹ·אִיל','יום שישי'],['토요일','טוֹ·יוֹ·אִיל','שבת'],['일요일','אִי·רְיוֹ·אִיל','יום ראשון'],['오늘','אוֹ·נְל','היום'],['내일','נֶ·אִיל','מחר'],['어제','אוֹ·גֶ׳ה','אתמול']],
+note:{h:`ירח, אש, מים, עץ, זהב, אדמה, שמש`,b:`<p>בקוריאה השבוע מתחיל ב<mark>יום שני</mark>, וסוף השבוע הוא שבת וראשון. ${k('요일')} פירושו ״יום בשבוע״, וההברה הראשונה של כל יום היא דבר בטבע:</p>
+${fin([['월','ירח: יום שני'],['화','אש: יום שלישי'],['수','מים: יום רביעי'],['목','עץ: יום חמישי'],['금','זהב: יום שישי'],['토','אדמה: שבת'],['일','שמש: יום ראשון']])}`}},
+
+{id:'w8',sec:'words',t:`פעלים ותארים`,y:`가다, 먹다, 좋다… וצורת ההווה שלהם`,
+words:[['가다','גַ·דַה','ללכת','가요'],['오다','אוֹ·דַה','לבוא','와요'],['먹다','מוֹק·טַה','לאכול','먹어요'],['마시다','מַ·שִי·דַה','לשתות','마셔요'],['보다','בּוֹ·דַה','לראות, לצפות','봐요'],['하다','הַ·דַה','לעשות','해요'],['공부하다','גוֹנג·בּוּ·הַ·דַה','ללמוד','공부해요'],['좋아하다','ג׳וֹ·אַ·הַ·דַה','לאהוב (משהו)','좋아해요'],['좋다','ג׳וֹ·טַה','להיות טוב','좋아요'],['있다','אִית·טַה','יש, נמצא','있어요']],
+note:{h:`מהמילון אל השיחה`,b:`<p>במילון כל פועל נגמר ב‑${k('다')}. בשיחה לא אומרים את הצורה הזאת. אומרים את <mark>צורת ההווה</mark>, שכתובה ליד כל פועל ברשימה.</p>
+<ul><li>במילון: ${ks('가다')} (גַ·דַה), ללכת.</li><li>בשיחה: ${ks('가요')} (גַ·יוֹ), הולכת.</li></ul>
+<p>איך הופכים צורה אחת לשנייה? את זה לומדים בפרק 5 של הדקדוק.</p>`}},
+
+/* ===== דקדוק ===== */
+{id:'g1',sec:'grammar',t:`סדר המילים`,y:`הפועל תמיד בסוף`,
+cards:[
+{h:`הפועל בא בסוף`,b:`<p>בעברית אומרים: אני <mark>אוכלת</mark> קימצ׳י. בקוריאנית: אני קימצ׳י <mark>אוכלת</mark>.</p>
+${ex('저는 김치를 먹어요.','ג׳וֹ·נְן גִים·צִ׳י·רְל מוֹ·גוֹ·יוֹ','אני אוכלת קימצ׳י.')}
+${parts([['저는','אני'],['김치를','קימצ׳י'],['먹어요','אוכלת']])}
+<p>הסיומות הקטנות ${k('는')} ו‑${k('를')} מסמנות מי עושה ועל מה. נלמד אותן בפרקים הבאים.</p>`},
+{h:`הפועל לא משתנה`,b:`<p>בעברית: אוכל, אוכלת, אוכלים. בקוריאנית יש צורה אחת: ${ks('먹어요')} מתאים ל<mark>אני, את, הוא והם</mark>.</p>
+<p>כשברור על מי מדברים, אפילו <mark>מוותרים על ״אני״</mark>:</p>
+${ex('김치를 먹어요.','גִים·צִ׳י·רְל מוֹ·גוֹ·יוֹ','(אני) אוכלת קימצ׳י.')}`},
+{h:`שתי מילים ל״אני״`,b:`<ul><li>${ks('저')} = ״אני״ <mark>בנימוס</mark>: למבוגרים, למורים ולמי שלא מכירים.</li>
+<li>${ks('나')} = ״אני״ <mark>עם חברים</mark>.</li></ul>
+<div class="tip"><b>כלל אצבע:</b> כשמדברים עם ${k('요')} בסוף המשפט, אומרים ${k('저')}.</div>`}
+],
+q:[
+{q:`איפה בא הפועל במשפט בקוריאנית?`,a:[`בסוף המשפט`,`בתחילת המשפט`,`תמיד אחרי ״אני״`,`איפה שרוצים`],e:`בקוריאנית הפועל תמיד בסוף: 저는 김치를 먹어요.`,say:`저는 김치를 먹어요.`},
+{q:`מה פירוש 먹어요?`,a:[`אוכל, אוכלת`,`שותה`,`הולך, הולכת`,`לומד, לומדת`],e:`먹어요 בא מ‑먹다, לאכול.`,say:`먹어요`},
+{q:`בקוריאנית הפועל משתנה לפי מי שעושה: אני, את, הוא.`,tf:false,e:`לא נכון. 먹어요 מתאים לכולם: אני אוכלת, את אוכלת, הם אוכלים.`},
+{q:`מה פירוש 김치를 먹어요?`,a:[`(אני) אוכלת קימצ׳י`,`הקימצ׳י אוכל`,`אני לא אוכלת קימצ׳י`,`אני קונה קימצ׳י`],e:`כשברור על מי מדברים, מוותרים על ״אני״.`,say:`김치를 먹어요.`},
+{q:`באיזו מילה תשתמשי כשאת אומרת ״אני״ למורה?`,a:[`저`,`나`,`네`,`이`],e:`저 זה ״אני״ בנימוס. 나 זה ״אני״ עם חברים.`},
+{q:`מה פירוש 저는 커피를 마셔요?`,a:[`אני שותה קפה`,`אני אוכלת קפה`,`אני אוהבת תה`,`אני לא שותה קפה`],e:`저는 = אני, 커피를 = קפה, 마셔요 = שותה.`,say:`저는 커피를 마셔요.`},
+{ord:[`저는`,`김치를`,`먹어요`],p:`סדרי את המילים למשפט: ״אני אוכלת קימצ׳י״`,e:`אני, קימצ׳י, אוכלת: הפועל בסוף.`},
+{ord:[`저는`,`한국어를`,`공부해요`],p:`סדרי את המילים למשפט: ״אני לומדת קוריאנית״`,e:`אני, קוריאנית, לומדת.`},
+{ord:[`저는`,`우유를`,`마셔요`],p:`סדרי את המילים למשפט: ״אני שותה חלב״`,e:`אני, חלב, שותה.`}
+]},
+
+{id:'g2',sec:'grammar',t:`은/는 ו‑이/가`,y:`המילים הקטנות שמסמנות על מי מדברים`,
+cards:[
+{h:`מילים קטנות אחרי שם העצם`,b:`<p>בקוריאנית, אחרי שם עצם באה <mark>מילה קטנה</mark> שאומרת מה התפקיד שלו במשפט. בעברית אין דבר כזה (הכי קרוב: ״את״).</p>
+<p>לכל מילה קטנה יש <mark>שתי צורות</mark>: אחת אחרי עיצור, ואחת אחרי תנועה.</p>`},
+{h:`은/는: ״ולגבי...״`,b:`<p>${k('은/는')} מסמנות את <mark>מי שמדברים עליו</mark>. משתמשים בהן כשמציגים את עצמך, או כשמספרים משהו על מישהו.</p>
+<ul><li>אחרי <b>תנועה</b>: ${k('는')}. ${ks('저는')}, ${ks('언니는')}</li>
+<li>אחרי <b>עיצור</b>: ${k('은')}. ${ks('선생님은')}, ${ks('동생은')}</li></ul>
+${ex('저는 학생이에요.','ג׳וֹ·נְן הַק·סֶנג·אִי·אֶ·יוֹ','אני תלמידה.')}`},
+{h:`이/가: מי שיש, מי שעושה`,b:`<p>${k('이/가')} מסמנות את <mark>מי שעושה או מי שיש</mark>. בהתחלה, הכי חשוב להשתמש בהן עם ${k('있어요')} (יש) ועם ${k('좋아요')} (טוב).</p>
+<ul><li>אחרי <b>תנועה</b>: ${k('가')}. ${ks('친구가')}</li>
+<li>אחרי <b>עיצור</b>: ${k('이')}. ${ks('동생이')}</li></ul>
+${ex('친구가 있어요.','צִ׳ין·גוּ·גַה אִי·סוֹ·יוֹ','יש לי חבר.')}
+${ex('김치가 좋아요.','גִים·צִ׳י·גַה ג׳וֹ·אַ·יוֹ','אני אוהבת קימצ׳י (קימצ׳י טוב לי).')}`},
+{h:`איך בוחרים צורה?`,b:`<p>מסתכלים על <mark>ההברה האחרונה</mark> של המילה:</p>
+<ul><li>יש לה עיצור למטה? ${k('은')} או ${k('이')}.</li><li>היא נגמרת בתנועה? ${k('는')} או ${k('가')}.</li></ul>
+<div class="tip"><b>אל דאגה:</b> ההבדל בין ${k('은/는')} ל‑${k('이/가')} עדין, וגם קוריאנים מתקשים להסביר אותו. בהתחלה מספיק לבחור צורה נכונה לפי האות האחרונה.</div>`}
+],
+q:[
+{q:`מה חסר? (״אני תלמידה״)`,ko:`저 ___ 학생이에요.`,a:[`는`,`은`,`가`,`를`],e:`저 נגמרת בתנועה, ולכן 는: 저는 학생이에요.`,say:`저는 학생이에요.`},
+{q:`מה חסר? (״המורה קוריאני״)`,ko:`선생님 ___ 한국 사람이에요.`,a:[`은`,`는`,`가`,`를`],e:`선생님 נגמרת בעיצור ㅁ, ולכן 은.`,say:`선생님은 한국 사람이에요.`},
+{q:`מה חסר? (״יש לי חבר״)`,ko:`친구 ___ 있어요.`,a:[`가`,`이`,`은`,`을`],e:`עם 있어요 משתמשים ב‑이/가. 친구 נגמרת בתנועה, ולכן 가.`,say:`친구가 있어요.`},
+{q:`מה חסר? (״יש לי אח או אחות קטנים״)`,ko:`동생 ___ 있어요.`,a:[`이`,`가`,`는`,`를`],e:`동생 נגמרת בעיצור ㅇ, ולכן 이.`,say:`동생이 있어요.`},
+{q:`מה חסר? (״אחותי הגדולה תלמידה״)`,ko:`언니 ___ 학생이에요.`,a:[`는`,`은`,`이`,`를`],e:`언니 נגמרת בתנועה, ולכן 는.`,say:`언니는 학생이에요.`},
+{q:`מתי כותבים 는 ולא 은?`,a:[`כשהמילה שלפניה נגמרת בתנועה`,`כשהמילה שלפניה נגמרת בעיצור`,`כשמדברים עם מורה`,`רק בשאלות`],e:`는 אחרי תנועה (저는), 은 אחרי עיצור (선생님은).`},
+{q:`은 ו‑는 הן אותה מילה קטנה, בשתי צורות.`,tf:true,e:`נכון. הצורה תלויה רק באות האחרונה של המילה שלפניה. כך גם 이/가.`},
+{q:`מה פירוש 김치가 좋아요?`,a:[`אני אוהבת קימצ׳י (קימצ׳י טוב לי)`,`אין לי קימצ׳י`,`אני אוכלת קימצ׳י עכשיו`,`הקימצ׳י בבית`],e:`좋아요 = טוב. ״קימצ׳י טוב (לי)״ היא דרך נפוצה להגיד שאוהבים משהו.`,say:`김치가 좋아요.`}
+]},
+
+{id:'g3',sec:'grammar',t:`을/를: את מה`,y:`המילה הקטנה שמסמנת מה אוכלים, שותים ולומדים`,
+cards:[
+{h:`את מה?`,b:`<p>${k('을/를')} באות אחרי <mark>הדבר שעליו עושים את הפעולה</mark>: מה אוכלים, מה שותים, מה לומדים. זה קצת כמו ״את״ בעברית, אבל <mark>אחרי</mark> המילה.</p>
+<ul><li>אחרי <b>תנועה</b>: ${k('를')}. ${ks('우유를')}, ${ks('커피를')}</li>
+<li>אחרי <b>עיצור</b>: ${k('을')}. ${ks('밥을')}, ${ks('책을')}</li></ul>`},
+{h:`משפטים שלמים`,b:`${ex('밥을 먹어요.','בַּ·בְּל מוֹ·גוֹ·יוֹ','אני אוכלת אורז.')}
+${ex('우유를 마셔요.','אוּ·יוּ·רְל מַ·שוֹ·יוֹ','אני שותה חלב.')}
+${ex('한국어를 공부해요.','הַן·גוּ·גוֹ·רְל גוֹנג·בּוּ·הֶ·יוֹ','אני לומדת קוריאנית.')}
+${ex('커피를 좋아해요.','קוֹ·פִּי·רְל ג׳וֹ·אַ·הֶ·יוֹ','אני אוהבת קפה.')}
+<div class="tip"><b>בדיבור</b> קוריאנים מוותרים לפעמים על המילים הקטנות: ${k('김치 먹어요')}. בכתיבה ובמבחן כותבים אותן.</div>`}
+],
+q:[
+{q:`מה חסר? (״אני שותה חלב״)`,ko:`우유 ___ 마셔요.`,a:[`를`,`을`,`는`,`가`],e:`우유 נגמרת בתנועה, ולכן 를.`,say:`우유를 마셔요.`},
+{q:`מה חסר? (״אני אוכלת אורז״)`,ko:`밥 ___ 먹어요.`,a:[`을`,`를`,`이`,`는`],e:`밥 נגמרת בעיצור ㅂ, ולכן 을.`,say:`밥을 먹어요.`},
+{q:`מה חסר? (״אני לומדת קוריאנית״)`,ko:`한국어 ___ 공부해요.`,a:[`를`,`을`,`가`,`은`],e:`한국어 נגמרת בתנועה ㅓ, ולכן 를.`,say:`한국어를 공부해요.`},
+{q:`מה חסר? (״אני אוכלת ראמן״)`,ko:`라면 ___ 먹어요.`,a:[`을`,`를`,`이`,`는`],e:`라면 נגמרת בעיצור ㄴ, ולכן 을.`,say:`라면을 먹어요.`},
+{q:`מה חסר? (״אני אוהבת קפה״)`,ko:`커피 ___ 좋아해요.`,a:[`를`,`을`,`가`,`는`],e:`קפה הוא מה שאוהבים. 커피 נגמרת בתנועה, ולכן 를.`,say:`커피를 좋아해요.`},
+{q:`מה התפקיד של 을/를?`,a:[`מסמנות על מה עושים את הפעולה (מה אוכלים, מה לומדים)`,`מסמנות מי מדבר`,`הופכות משפט לשאלה`,`מסמנות זמן עבר`],e:`을/를 באות אחרי המושא, קצת כמו ״את״ בעברית.`},
+{q:`אחרי 김치 באה 을.`,tf:false,e:`לא נכון. 김치 נגמרת בתנועה ㅣ, ולכן 를: 김치를.`},
+{ord:[`저는`,`커피를`,`좋아해요`],p:`סדרי את המילים למשפט: ״אני אוהבת קפה״`,e:`אני, קפה, אוהבת: הפועל בסוף.`}
+]},
+
+{id:'g4',sec:'grammar',t:`이에요/예요: ״אני...״, ״זה...״`,y:`איך אומרים ״אני תמר״ ו״מה זה?״`,
+cards:[
+{h:`״זה...״, ״אני...״`,b:`<p>כדי לומר ״אני תלמידה״ או ״זה חבר״, מוסיפים לשם העצם ${k('이에요')} או ${k('예요')}:</p>
+<ul><li>אחרי <b>עיצור</b>: ${k('이에요')}. ${ks('학생이에요')} = (אני) תלמידה.</li>
+<li>אחרי <b>תנועה</b>: ${k('예요')}. ${ks('친구예요')} = (זה) חבר.</li></ul>`},
+{h:`להציג את עצמך`,b:`<p>עכשיו את יכולה לומר את המשפטים הראשונים שלך:</p>
+${ex('안녕하세요!','אַן·נְיוֹנג·הַ·סֶ·יוֹ','שלום!')}
+${ex('저는 타마르예요.','ג׳וֹ·נְן טַ·מַ·רְ·יֶ·יוֹ','אני תמר.')}
+${ex('학생이에요.','הַק·סֶנג·אִי·אֶ·יוֹ','אני תלמידה.')}
+${ex('반가워요!','בַּן·גַ·ווֹ·יוֹ','נעים להכיר!')}
+<div class="tip"><b>השם שלך בקוריאנית:</b> ${ks('타마르')}. ״תמר״ נגמרת בעיצור, אבל בקוריאנית מוסיפים בסוף ${k('ㅡ')}, ולכן ${k('예요')}.</div>`},
+{h:`שאלה ו״לא״`,b:`<p>אותו משפט עם סימן שאלה ו<mark>טון עולה</mark> הוא שאלה:</p>
+${ex('학생이에요?','הַק·סֶנג·אִי·אֶ·יוֹ?','את תלמידה?')}
+${ex('이거 뭐예요?','אִי·גוֹ מְווֹ·יֶ·יוֹ','מה זה?')}
+<p>${k('이거')} = זה, ${k('뭐')} = מה.</p>
+<p>ואיך אומרים ״לא״? ${k('아니에요')}:</p>
+${ex('학생이 아니에요.','הַק·סֶנג·אִי אַ·נִי·אֶ·יוֹ','אני לא תלמידה.')}`}
+],
+q:[
+{q:`מה חסר? (״אני תלמידה״)`,ko:`학생 ___`,a:[`이에요`,`예요`,`이요`,`가요`],e:`학생 נגמרת בעיצור ㅇ, ולכן 이에요: 학생이에요.`,say:`학생이에요.`},
+{q:`מה חסר? (״זה חבר״)`,ko:`친구 ___`,a:[`예요`,`이에요`,`이요`,`가요`],e:`친구 נגמרת בתנועה, ולכן 예요: 친구예요.`,say:`친구예요.`},
+{q:`מה חסר? (״אני תמר״)`,ko:`저는 타마르 ___`,a:[`예요`,`이에요`,`를`,`가요`],e:`타마르 נגמרת בתנועה ㅡ, ולכן 예요.`,say:`저는 타마르예요.`},
+{q:`מה חסר? (״זה המורה״)`,ko:`선생님 ___`,a:[`이에요`,`예요`,`이요`,`를`],e:`선생님 נגמרת בעיצור ㅁ, ולכן 이에요.`,say:`선생님이에요.`},
+{q:`מה פירוש 저는 학생이에요?`,a:[`אני תלמידה`,`אני מורה`,`יש לי תלמיד`,`אני הולכת לבית הספר`],e:`저는 = אני, 학생 = תלמידה, 이에요 = ״זה/אני״.`,say:`저는 학생이에요.`},
+{q:`איך שואלים ״מה זה?״`,a:[`이거 뭐예요?`,`어디 가요?`,`뭐 해요?`,`괜찮아요?`],e:`이거 = זה, 뭐 = מה. 이거 뭐예요?`,say:`이거 뭐예요?`},
+{q:`איך תציגי את עצמך?`,a:[`저는 타마르예요.`,`저는 타마르를 먹어요.`,`타마르가 있어요.`,`저는 타마르 가요.`],e:`저는 타마르예요 = אני תמר. (저는 타마르를 먹어요 = אני אוכלת את תמר...)`,say:`저는 타마르예요.`},
+{q:`את 이에요 כותבים אחרי מילה שנגמרת בעיצור.`,tf:true,e:`נכון. אחרי עיצור 이에요 (학생이에요), אחרי תנועה 예요 (친구예요).`}
+]},
+
+{id:'g5',sec:'grammar',t:`הווה בנימוס: ‑아요/‑어요`,y:`איך הופכים 먹다 ל‑먹어요`,
+cards:[
+{h:`מהמילון אל המשפט`,b:`<p>במילון פועל נגמר ב‑${k('다')}: ${k('가다')}, ${k('먹다')}. כדי לדבר:</p>
+<ol><li>מורידים את ${k('다')}. מה שנשאר נקרא <mark>הגזע</mark>: ${k('먹다')} ← ${k('먹')}.</li>
+<li>מוסיפים ${k('아요')} או ${k('어요')}.</li></ol>`},
+{h:`아요 או 어요?`,b:`<p>מסתכלים על <mark>התנועה האחרונה בגזע</mark>:</p>
+<ul><li>${k('ㅏ')} או ${k('ㅗ')}? מוסיפים <mark>${k('아요')}</mark>: ${k('좋다')} ← ${ks('좋아요')}</li>
+<li>כל תנועה אחרת? מוסיפים <mark>${k('어요')}</mark>: ${k('먹다')} ← ${ks('먹어요')}, ${k('있다')} ← ${ks('있어요')}</li></ul>`},
+{h:`כשתנועות נפגשות, הן מתקצרות`,b:`<p>כשהגזע נגמר בתנועה, שתי התנועות מתחברות:</p>
+${fin([['가 + 아요 = 가요','גַ·יוֹ, הולכת'],['오 + 아요 = 와요','וַ·יוֹ, באה'],['보 + 아요 = 봐요','בְּוַ·יוֹ, רואה'],['마시 + 어요 = 마셔요','מַ·שוֹ·יוֹ, שותה']])}`},
+{h:`하다 תמיד 해요`,b:`<p>${k('하다')} (לעשות) הוא פועל מיוחד: הוא תמיד הופך ל‑${ks('해요')}. כך גם כל פועל שנגמר ב‑${k('하다')}:</p>
+<ul><li>${k('공부하다')} ← ${ks('공부해요')} (לומדת)</li><li>${k('좋아하다')} ← ${ks('좋아해요')} (אוהבת)</li></ul>
+<div class="tip"><b>ובשאלה?</b> אותה צורה בדיוק, עם טון עולה: ${k('가요.')} = הולכת. ${ks('가요?')} = הולכת?</div>`}
+],
+q:[
+{q:`איך אומרים 먹다 בהווה, בנימוס?`,a:[`먹어요`,`먹아요`,`먹해요`,`먹요`],e:`בגזע 먹 התנועה ㅓ, ולכן 어요.`,say:`먹어요`},
+{q:`איך אומרים 좋다 בהווה, בנימוס?`,a:[`좋아요`,`좋어요`,`좋해요`,`좋다요`],e:`בגזע 좋 התנועה ㅗ, ולכן 아요.`,say:`좋아요`},
+{q:`איך אומרים 가다 בהווה, בנימוס?`,a:[`가요`,`가아요`,`가어요`,`가해요`],e:`가 + 아요 מתקצר ל‑가요.`,say:`가요`},
+{q:`איך אומרים 보다 בהווה, בנימוס?`,a:[`봐요`,`보어요`,`보요`,`봐어요`],e:`보 + 아요 מתקצר ל‑봐요.`,say:`봐요`},
+{q:`איך אומרים 공부하다 בהווה, בנימוס?`,a:[`공부해요`,`공부하아요`,`공부하요`,`공부어요`],e:`כל פועל שנגמר ב‑하다 הופך ל‑해요.`,say:`공부해요`},
+{q:`איך אומרים 마시다 בהווה, בנימוס?`,a:[`마셔요`,`마시아요`,`마시요`,`마서요`],e:`마시 + 어요 מתקצר ל‑마셔요.`,say:`마셔요`},
+{q:`איך אומרים 있다 בהווה, בנימוס?`,a:[`있어요`,`있아요`,`있해요`,`이요`],e:`בגזע 있 התנועה ㅣ, ולכן 어요.`,say:`있어요`},
+{q:`איך אומרים 오다 בהווה, בנימוס?`,a:[`와요`,`오아요`,`오요`,`워요`],e:`오 + 아요 מתקצר ל‑와요.`,say:`와요`},
+{q:`איך אומרים 좋아하다 בהווה, בנימוס?`,a:[`좋아해요`,`좋아요`,`좋아하요`,`좋어해요`],e:`좋아하다 נגמר ב‑하다, ולכן 좋아해요. (좋아요 בא מ‑좋다: טוב.)`,say:`좋아해요`},
+{q:`מתי מוסיפים ‑아요?`,a:[`כשהתנועה האחרונה בגזע היא ㅏ או ㅗ`,`כשהפועל ארוך`,`כשמדברים עם חברים`,`תמיד בשאלות`],e:`ㅏ או ㅗ: 아요. כל השאר: 어요. ו‑하다: 해요.`},
+{q:`가요 יכול להיות גם ״אני הולכת״ וגם ״את הולכת?״ (עם סימן שאלה).`,tf:true,e:`נכון. אותה צורה, ורק הטון משתנה.`}
+]},
+
+{id:'g6',sec:'grammar',t:`לא, ושאלות`,y:`안, ואיך שואלים מה, איפה ומי`,
+cards:[
+{h:`״לא״: 안 לפני הפועל`,b:`<p>כדי לומר ״לא״, שמים ${k('안')} <mark>לפני הפועל</mark>:</p>
+${ex('안 가요.','אַן גַ·יוֹ','אני לא הולכת.')}
+${ex('커피를 안 마셔요.','קוֹ·פִּי·רְל אַן מַ·שוֹ·יוֹ','אני לא שותה קפה.')}
+<div class="tip"><b>שימי לב:</b> בפועל כמו ${k('공부하다')}, ה‑${k('안')} נכנס באמצע: ${ks('공부 안 해요')} = אני לא לומדת.</div>`},
+{h:`שאלת כן או לא`,b:`<p>לא משנים את סדר המילים. מוסיפים <mark>סימן שאלה וטון עולה</mark>:</p>
+${ex('김치를 좋아해요?','גִים·צִ׳י·רְל ג׳וֹ·אַ·הֶ·יוֹ','את אוהבת קימצ׳י?')}
+${ex('네, 좋아해요.','נֶה, ג׳וֹ·אַ·הֶ·יוֹ','כן, אני אוהבת.')}
+${ex('아니요, 안 좋아해요.','אַ·נִי·יוֹ, אַן ג׳וֹ·אַ·הֶ·יוֹ','לא, אני לא אוהבת.')}`},
+{h:`מה, איפה, מי`,b:`<ul><li>${ks('뭐')} = מה</li><li>${ks('어디')} = איפה, לאן</li><li>${ks('누구')} = מי</li></ul>
+${ex('뭐 해요?','מְווֹ הֶ·יוֹ','מה את עושה?')}
+${ex('어디 가요?','אוֹ·דִי גַ·יוֹ','לאן את הולכת?')}
+${ex('누구예요?','נוּ·גוּ·יֶ·יוֹ','מי זה?')}`}
+],
+q:[
+{q:`איך אומרים ״אני לא הולכת״?`,a:[`안 가요`,`가요 안`,`가 안요`,`아니요 가요`],e:`안 בא לפני הפועל: 안 가요.`,say:`안 가요.`},
+{q:`איך אומרים ״אני לא לומדת״?`,a:[`공부 안 해요`,`안 공부해요`,`공부해요 안`,`공부 아니에요`],e:`בפועל שנגמר ב‑하다, ה‑안 נכנס באמצע: 공부 안 해요.`,say:`공부 안 해요.`},
+{q:`איך שואלים ״את אוהבת קימצ׳י?״`,a:[`김치를 좋아해요?`,`김치를 안 좋아해요.`,`김치 뭐예요?`,`어디 김치예요?`],e:`אותו משפט, עם סימן שאלה וטון עולה.`,say:`김치를 좋아해요?`},
+{q:`מה פירוש 어디 가요?`,a:[`לאן את הולכת?`,`מה את עושה?`,`מי זה?`,`מה זה?`],e:`어디 = איפה, לאן. 가요 = הולכת.`,say:`어디 가요?`},
+{q:`מה פירוש 뭐 해요?`,a:[`מה את עושה?`,`לאן את הולכת?`,`מה זה?`,`מי בא?`],e:`뭐 = מה. 해요 = עושה.`,say:`뭐 해요?`},
+{q:`מה פירוש 누구예요?`,a:[`מי זה?`,`מה זה?`,`איפה זה?`,`מתי?`],e:`누구 = מי.`,say:`누구예요?`},
+{q:`מה פירוש 커피를 안 마셔요?`,a:[`אני לא שותה קפה`,`אני שותה קפה`,`אני אוהבת קפה`,`אין קפה`],e:`안 לפני 마셔요 הופך אותו ל״לא שותה״.`,say:`커피를 안 마셔요.`},
+{q:`שאלו אותך 김치를 좋아해요?. איך עונים ״לא, אני לא אוהבת״?`,a:[`아니요, 안 좋아해요.`,`네, 좋아해요.`,`아니요, 좋아해요.`,`네, 안 가요.`],e:`아니요 = לא, ו‑안 לפני הפועל.`,say:`아니요, 안 좋아해요.`},
+{q:`בשאלה בקוריאנית משנים את סדר המילים.`,tf:false,e:`לא נכון. הסדר נשאר. רק מוסיפים סימן שאלה וטון עולה.`}
+]}
+];
+
+/* ---------- מצב ושמירה ---------- */
+const KEY='tamar-korean-v1';
+let S={best:{},read:{},fc:{},exam:null,place:null,reader:false,fcDir:'ko'};
+let V={name:'home'};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const HR=/[ㄱ-ㅣ가-힣](?:[ㄱ-ㅣ가-힣_ ,/]*[ㄱ-ㅣ가-힣_])?[.?!]?/g;
+/* מילה קוריאנית בודדת בתוך משפט עברי: סימן השאלה או הנקודה שאחריה שייכים למשפט העברי */
+const txt=s=>{const h=esc(s);return h.replace(HR,m=>{const t=m.match(/[.?!]$/);if(t&&!m.includes(' ')&&m.length<h.length)return k(m.slice(0,-1))+t[0];return k(m);});};
+/* הגייה עם ניקוד מוצגת בגופן שמציג ניקוד ברור */
+const HE=/[\u05D0-\u05EA][\u05B0-\u05C7\u05D0-\u05EA\u05F3\u00B7\u05BE]*/g;
+const heWrap=h=>h.replace(HE,m=>/[\u05B0-\u05C7]/.test(m)?`<span class="he">${m}</span>`:m);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function go(v){V=v;render();window.scrollTo(0,0);}
+function bar(where){return `<div class="bar"><button class="back" data-act="home">לדף הראשי</button><span class="where">${where||''}</span></div>`;}
+const unitOf=id=>UNITS.find(u=>u.id===id);
+const secOf=id=>SECS.find(s=>s.id===id);
+const ALLW=[];UNITS.forEach(u=>{if(u.words)u.words.forEach(w=>ALLW.push({w,u}));});
+
+/* ---------- הקראה בקול ---------- */
+let VO=[],warned=false;
+function loadV(){try{VO=window.speechSynthesis.getVoices()||[];}catch(e){}}
+if('speechSynthesis' in window){loadV();try{window.speechSynthesis.onvoiceschanged=loadV;}catch(e){}}
+let tt=null;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true;},4200);}
+function say(t){
+  if(!('speechSynthesis' in window)){toast('הדפדפן הזה לא יודע להקריא. אפשר להיעזר בהגייה בעברית.');return;}
+  try{
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.8;
+    const v=VO.find(x=>/^ko/i.test(x.lang));
+    if(v)u.voice=v;else if(!warned&&VO.length){warned=true;toast('לא מצאתי במכשיר הזה קול בקוריאנית, אז ייתכן שלא יישמע כלום.');}
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ---------- שאלות שנוצרות מהמאגרים ---------- */
+function others(pool,item,i,n){const seen=new Set([item[i]]),out=[];for(const o of shuffle(pool)){if(!seen.has(o[i])){seen.add(o[i]);out.push(o[i]);}if(out.length===n)break;}return out;}
+function readQ(item,pool){
+  const m=item[2]?`, ${item[2]}`:'';
+  if(Math.random()<.7)return {q:`איך קוראים ${item[0]}?`,a:[item[1],...others(pool,item,1,3)],e:`${item[0]} נקרא ${item[1]}${m}.`,say:item[0]};
+  return {q:`מה מהם נקרא ${item[1]}?`,a:[item[0],...others(pool,item,0,3)],e:`${item[0]} נקרא ${item[1]}${m}.`,say:item[0]};
+}
+const POOLS={vow:P_VOW,syl:P_SYL,open:P_OPEN,bat:P_BAT,tns:P_TNS};
+function autoQs(spec){const out=[];spec.forEach(([p,n])=>{const pool=POOLS[p];shuffle(pool).slice(0,n).forEach(it=>out.push(readQ(it,pool)));});return out;}
+function wordQ(w,u){
+  const pool=u.words,t=Math.floor(Math.random()*3),x=w[3]?` בהווה: ${w[3]}.`:'';
+  const e=`${w[0]} (${w[1]}) = ${w[2]}.${x}`;
+  if(t===0)return {q:`מה פירוש ${w[0]}?`,a:[w[2],...others(pool,w,2,3)],e,say:w[0]};
+  if(t===1)return {q:`איך אומרים ״${w[2]}״ בקוריאנית?${u.qs||''}`,a:[w[0],...others(pool,w,0,3)],e,say:w[0]};
+  return {q:`איך קוראים ${w[0]}?`,a:[w[1],...others(pool,w,1,3)],e,say:w[0]};
+}
+function unitQs(u){
+  if(u.words)return shuffle(u.words.map(w=>wordQ(w,u)));
+  return shuffle(u.q.concat(u.auto?autoQs(u.auto):[]));
+}
+function wordCards(u){
+  return [{h:`${u.t}: 10 מילים`,b:`<p>לחצי על הרמקול כדי לשמוע. כדאי לומר כל מילה בקול.</p>
+<ul class="wl">${u.words.map(w=>`<li>${k(w[0]).replace('class="ko"','class="ko k"')}<span><span class="m">${esc(w[2])}</span><span class="h">${w[1]}</span>${w[3]?`<span class="x">בהווה: ${k(w[3])}</span>`:''}</span>${sy(w[0])}</li>`).join('')}</ul>`},u.note];
+}
+const cardsOf=u=>u.words?wordCards(u):u.cards;
+
+/* ---------- דף ראשי ---------- */
+function nextUnit(){return UNITS.find(u=>S.best[u.id]==null&&!(S.reader&&u.sec==='read'))||UNITS.find(u=>S.best[u.id]==null)||UNITS[0];}
+function home(){
+  const done=UNITS.filter(u=>S.best[u.id]!=null).length;
+  const scores=UNITS.map(u=>S.best[u.id]).filter(x=>x!=null);
+  const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):null;
+  const known=ALLW.filter(x=>S.fc[x.w[0]]===1).length;
+  const readN=UNITS.filter(u=>S.read[u.id]).length;
+  const pct=Math.round((readN+done)/(UNITS.length*2)*100);
+  const next=nextUnit();
+  let n=0;
+  app.innerHTML=`
+  <header class="hero">
+    <h1><span>הקוריאנית</span> של תמר</h1>
+    <span class="kosub" lang="ko" dir="ltr">타마르의 한국어</span>
+    <p>קריאה, 80 מילים ודקדוק בסיסי. בכל פרק קודם לומדים, ואחר כך נבחנים. בסוף מחכה מבחן מסכם.</p>
+    <div class="stats">
+      <div class="stat"><b class="num">${done}/${UNITS.length}</b><span>פרקים שנבחנת עליהם</span></div>
+      <div class="stat"><b class="num">${known}/${ALLW.length}</b><span>מילים שאת יודעת</span></div>
+      <div class="stat"><b class="num">${avg==null?'–':avg+'%'}</b><span>ציון ממוצע</span></div>
+    </div>
+    <div class="meter" role="img" aria-label="התקדמות ${pct} אחוז"><i style="width:${pct}%"></i></div>
+    <div class="row"><button class="btn" data-act="unit" data-id="${next.id}">${done||readN?'להמשיך':'להתחיל'}: ${txt(next.t)}</button>
+    ${S.place==null?`<button class="btn ghost" data-act="place">כבר יודעת לקרוא? בדיקה קצרה</button>`:''}</div>
+  </header>
+  ${SECS.map(sec=>`<h2 class="sec">${sec.t}</h2><p class="secsub">${sec.d}${sec.id==='read'&&S.reader?' לפי הבדיקה את כבר קוראת, אז אפשר לדלג.':''}</p>
+  <ol class="spine">${UNITS.filter(u=>u.sec===sec.id).map(u=>{
+    n++;const b=S.best[u.id],r=S.read[u.id];
+    const cls=b!=null?'done':r?'read':'';
+    const chip=b!=null?`<span class="chip ${b>=80?'ok':'mid'} num">${b}%</span>`:r?`<span class="chip read">קראת</span>`:(S.reader&&u.sec==='read')?`<span class="chip">אפשר לדלג</span>`:`<span class="chip">חדש</span>`;
+    return `<li class="st ${cls}"><span class="dot num">${n}</span><button class="stbtn" data-act="unit" data-id="${u.id}"><span class="t">${txt(u.t)}</span><span class="y">${txt(u.y)}</span>${chip}</button></li>`;}).join('')}
+  </ol>`).join('')}
+  <h2 class="sec">עוד דרכים לתרגל</h2>
+  <div class="tools">
+    <button class="tool" data-act="exam"><b>מבחן מסכם</b><span>30 שאלות מכל החלקים${S.exam!=null?'. הציון האחרון: '+S.exam+'%':''}</span></button>
+    <button class="tool alt" data-act="flash"><b>כרטיסיות מילים</b><span>${ALLW.length} מילים. ${known} כבר יודעת</span></button>
+    <button class="tool alt" data-act="abc"><b>לוח האותיות</b><span>כל העיצורים והתנועות, עם רמקול</span></button>
+    <button class="tool alt" data-act="place"><b>בדיקת קריאה</b><span>10 שאלות: כמה טוב את כבר קוראת${S.place!=null?'. בפעם האחרונה: '+S.place+'%':''}</span></button>
+  </div>
+  <p class="foot">ההגייה באותיות עבריות היא קירוב. את הצליל האמיתי שומעים ברמקול (בטלפון צריך שהקול לא יהיה על שקט). ההתקדמות נשמרת במכשיר הזה.</p>`;
+}
+
+/* ---------- לימוד פרק ---------- */
+function unitView(){
+  const u=unitOf(V.id),cs=cardsOf(u),i=V.i||0,c=cs[i],n=cs.length,last=i===n-1;
+  if(last&&!S.read[u.id]){S.read[u.id]=true;save();}
+  app.innerHTML=bar(`${secOf(u.sec).t} · פרק ${UNITS.indexOf(u)+1} מתוך ${UNITS.length}`)+`
+  <article class="panel lesson">
+    <div class="steps" aria-hidden="true">${cs.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>
+    <div class="eyebrow">${txt(u.t)} · כרטיס ${i+1} מתוך ${n}</div>
+    <h2>${txt(c.h)}</h2>
+    ${c.b}
+    <div class="row">
+      ${i>0?`<button class="btn ghost" data-act="card" data-i="${i-1}">הקודם</button>`:''}
+      ${last?`<button class="btn grow" data-act="quiz" data-id="${u.id}">הבנתי, בחני אותי</button>`:`<button class="btn grow" data-act="card" data-i="${i+1}">הבא</button>`}
+    </div>
+  </article>
+  ${last?'':`<div class="row"><button class="btn ghost" data-act="quiz" data-id="${u.id}">לדלג ישר לשאלות</button></div>`}`;
+}
+
+/* ---------- מנוע השאלות ---------- */
+let Q=null;
+function prep(q){
+  if(q.ord)return {src:q,type:'ord',items:shuffle(q.ord.map((t,i)=>({t,i}))),pick:[]};
+  if(q.tf!==undefined)return {src:q,type:'mc',opts:[{t:'נכון',ok:q.tf===true},{t:'לא נכון',ok:q.tf===false}]};
+  return {src:q,type:'mc',opts:shuffle(q.a.map((t,i)=>({t,ok:i===0})))};
+}
+function startQuiz(cfg){Q={cfg,i:0,right:0,res:[],qs:cfg.qs.map(prep)};go({name:'quiz'});}
+const answerOf=s=>s.ord?k(s.ord.join(' ')):txt(s.tf!==undefined?(s.tf?'נכון':'לא נכון'):s.a[0]);
+function quizView(){
+  const q=Q.qs[Q.i],n=Q.qs.length,ans=q.done;
+  let body='';
+  if(q.type==='mc'){
+    body=`<h2 class="qtext">${txt(q.src.q)}</h2>${q.src.ko?`<div class="kline">${txt(q.src.ko)}</div>`:''}<div class="opts">${q.opts.map((o,j)=>{
+      let cls='';if(ans){if(o.ok)cls=' right';else if(q.chosen===j)cls=' wrong';}
+      return `<button class="opt${cls}" data-act="ans" data-k="${j}" ${ans?'disabled':''}>${txt(o.t)}</button>`;}).join('')}</div>`;
+  }else{
+    const full=q.pick.length===q.items.length;
+    body=`<h2 class="qtext">${txt(q.src.p)}</h2><p class="hint">הקישי על המילים לפי הסדר במשפט. הקשה נוספת מבטלת.</p>
+      <div class="built" dir="ltr">${q.pick.length?k(q.pick.map(j=>q.items[j].t).join(' ')):'&nbsp;'}</div>
+      <div class="ord">${q.items.map((it,j)=>{
+      const pos=q.pick.indexOf(j);let cls=pos>=0?' picked':'';
+      if(ans)cls=pos===it.i?' right':' wrong';
+      return `<button class="opt${cls}" data-act="pick" data-k="${j}" ${ans?'disabled':''}><span class="n num">${pos>=0?pos+1:''}</span>${k(esc(it.t))}</button>`;}).join('')}</div>
+      ${ans?'':`<div class="row"><button class="btn" data-act="check" ${full?'':'disabled'}>בדיקה</button><button class="btn ghost" data-act="reset">איפוס</button></div>`}`;
+  }
+  let fb='';
+  if(ans){
+    const order=q.type==='ord'?`<br>המשפט הנכון: ${k(q.src.ord.join(' '))}${sy(q.src.ord.join(' '))}`:'';
+    const sp=q.src.say?sy(q.src.say):'';
+    fb=`<div class="fb ${q.ok?'good':'bad'}" role="status"><b>${q.ok?'נכון.':'לא מדויק.'}</b> ${txt(q.src.e||'')}${sp}${order}</div>
+    <div class="row"><button class="btn grow" data-act="next">${Q.i===n-1?'לתוצאות':'לשאלה הבאה'}</button></div>`;
+  }
+  app.innerHTML=bar(txt(Q.cfg.title))+`<section class="panel">
+    <div class="eyebrow num">שאלה ${Q.i+1} מתוך ${n}</div>
+    <div class="meter" aria-hidden="true"><i style="width:${Math.round((Q.i+(ans?1:0))/n*100)}%"></i></div>
+    ${body}${fb}</section>`;
+}
+function finish(q,ok){q.done=true;q.ok=ok;if(ok)Q.right++;Q.res.push({q,ok});}
+function resultView(){
+  const n=Q.qs.length,pct=Math.round(Q.right/n*100),cfg=Q.cfg;
+  const miss=Q.res.filter(r=>!r.ok);
+  let msg=pct>=90?'מעולה. את שולטת בזה.':pct>=75?'יפה מאוד. עוד חזרה קצרה על הטעויות ואת שם.':pct>=55?'בסיס טוב. כדאי לעבור שוב על הכרטיסים ולנסות שוב.':'עוד לא שם, וזה בסדר. עברי שוב על הפרק ונסי שוב.';
+  let extra='',after='';
+  if(cfg.kind==='unit'){
+    if(S.best[cfg.id]==null||pct>S.best[cfg.id])S.best[cfg.id]=pct;
+    S.read[cfg.id]=true;save();
+    const idx=UNITS.findIndex(u=>u.id===cfg.id),nx=UNITS[idx+1];
+    extra=`<button class="btn" data-act="quiz" data-id="${cfg.id}">לנסות שוב</button><button class="btn ghost" data-act="unit" data-id="${cfg.id}">לעבור שוב על הפרק</button>${nx?`<button class="btn ghost" data-act="unit" data-id="${nx.id}">לפרק הבא: ${txt(nx.t)}</button>`:`<button class="btn ghost" data-act="exam">למבחן המסכם</button>`}`;
+  }else if(cfg.kind==='place'){
+    S.place=pct;S.reader=pct>=80;save();
+    msg=S.reader?'את כבר קוראת הנגול. הכפתור הראשי בדף יוביל אותך עכשיו ישר למילים. כדאי בכל זאת להציץ בפרק 4, על העיצורים החדים.':'כדאי להתחיל מפרקי הקריאה. הם הבסיס לכל השאר, וזה הולך מהר.';
+    extra=S.reader?`<button class="btn" data-act="unit" data-id="w1">למילים</button><button class="btn ghost" data-act="unit" data-id="r4">לפרק 4</button>`:`<button class="btn" data-act="unit" data-id="r1">לפרק הראשון</button>`;
+  }else{
+    S.exam=pct;save();
+    const by={};Q.res.forEach(r=>{const s=r.q.src.sec;by[s]=by[s]||{ok:0,n:0};by[s].n++;if(r.ok)by[s].ok++;});
+    const rows=SECS.filter(s=>by[s.id]).map(s=>({s,p:Math.round(by[s.id].ok/by[s.id].n*100)}));
+    extra=`<button class="btn" data-act="exam">מבחן חדש</button>`;
+    after=`<h3>לפי חלקים</h3><div class="bars">${rows.map(r=>`<div class="${r.p<67?'low':''}"><span>${r.s.t}</span><span class="num">${r.p}%</span><span class="m"><i style="width:${r.p}%"></i></span></div>`).join('')}</div>`;
+  }
+  app.innerHTML=bar(txt(cfg.title))+`<section class="panel">
+    <div class="eyebrow">התוצאה שלך</div>
+    <div class="score num">${pct}%</div>
+    <p class="num">${Q.right} תשובות נכונות מתוך ${n}. ${msg}</p>
+    ${after}
+    ${miss.length?`<h3>מה כדאי לזכור</h3><div class="miss">${miss.map(r=>{const s=r.q.src;return `<div><b>${txt(s.q||s.p)}</b>${s.ko?`<span class="kq">${txt(s.ko)}</span>`:''}<span class="a">${answerOf(s)}</span><small>${txt(s.e||'')}</small></div>`;}).join('')}</div>`:''}
+    <div class="row">${extra}</div>
+  </section>`;
+}
+function startUnitQuiz(id){const u=unitOf(id);startQuiz({kind:'unit',id,title:u.t,qs:unitQs(u)});}
+function tag(qs,sec){return qs.map(q=>Object.assign({},q,{sec}));}
+function startExam(){
+  let pool=tag(autoQs([['vow',2],['syl',2],['bat',2]]),'read');
+  pool=pool.concat(tag(shuffle(ALLW).slice(0,12).map(x=>wordQ(x.w,x.u)),'words'));
+  UNITS.filter(u=>u.sec==='grammar').forEach(u=>{pool=pool.concat(tag(shuffle(u.q.filter(q=>!q.ord)).slice(0,2),'grammar'));});
+  startQuiz({kind:'exam',title:'מבחן מסכם',qs:shuffle(pool)});
+}
+function startPlace(){startQuiz({kind:'place',title:'בדיקת קריאה',qs:autoQs([['vow',4],['syl',3],['bat',3]])});}
+
+/* ---------- כרטיסיות ---------- */
+let F=null;
+function startFlash(onlyUnknown){
+  let idx=ALLW.map((_,i)=>i);
+  if(onlyUnknown)idx=idx.filter(i=>S.fc[ALLW[i].w[0]]!==1);
+  F={deck:shuffle(idx),i:0,flip:false};go({name:'flash'});
+}
+function flashView(){
+  const known=ALLW.filter(x=>S.fc[x.w[0]]===1).length;
+  if(!F.deck.length||F.i>=F.deck.length){
+    app.innerHTML=bar('כרטיסיות מילים')+`<section class="panel"><div class="eyebrow">סיימת את החפיסה</div><h2 class="num">${known} מתוך ${ALLW.length} מילים כבר אצלך</h2>
+    <div class="row"><button class="btn" data-act="flash-unknown" ${known===ALLW.length?'disabled':''}>רק מה שעוד לא ידעתי</button><button class="btn ghost" data-act="flash">כל החפיסה מחדש</button></div></section>`;return;
+  }
+  const {w,u}=ALLW[F.deck[F.i]],fromKo=S.fcDir!=='he';
+  const front=fromKo?`<div class="term ko" lang="ko" dir="ltr">${w[0]}</div>${sy(w[0])}`:`<div class="term">${esc(w[2])}</div><small>${esc(u.t)}</small>`;
+  const back=fromKo?`<div class="def">${esc(w[2])}<span class="h">${w[1]}</span></div>`:`<div class="term ko" lang="ko" dir="ltr">${w[0]}</div>${sy(w[0])}<div class="def"><span class="h">${w[1]}</span></div>`;
+  app.innerHTML=bar(`כרטיסייה ${F.i+1} מתוך ${F.deck.length}`)+`
+  <div class="seg" role="group" aria-label="מאיזה צד מתחילים"><button data-act="fc-dir" data-d="ko" class="${fromKo?'on':''}">מקוריאנית</button><button data-act="fc-dir" data-d="he" class="${fromKo?'':'on'}">מעברית</button></div>
+  <section class="fc">${front}${F.flip?back:`<small>${fromKo?'נסי לומר מה זה בעברית':'נסי לומר את זה בקוריאנית'}, ואז הפכי</small>`}</section>
+  <div class="row">${F.flip?`<button class="btn" data-act="fc-yes">ידעתי</button><button class="btn ghost" data-act="fc-no">עוד לא</button>`:`<button class="btn grow" data-act="fc-flip">להפוך</button>`}</div>`;
+}
+
+/* ---------- לוח האותיות ---------- */
+function abcView(){
+  app.innerHTML=bar('לוח האותיות')+`<section class="panel lesson">
+    <div class="eyebrow">לחצי על אות כדי לשמוע</div>
+    <h2>כל האותיות</h2>
+    <h3>10 התנועות הבסיסיות</h3>${tiles(VOW)}
+    <h3>10 העיצורים הרגילים</h3>${tiles(CON1)}
+    <h3>4 עיצורים עם אוויר</h3>${tiles(CON2)}
+    <h3>5 עיצורים חדים</h3>${tiles(TNS)}
+    <h3>11 תנועות מחוברות</h3>${tiles(CMP)}
+    <h3>עיצור בסוף הברה: 7 צלילים</h3>${fin([['ㄱ ㅋ ㄲ','ק'],['ㄴ','נ'],['ㄷ ㅅ ㅆ ㅈ ㅊ ㅌ ㅎ','ת'],['ㄹ','ל'],['ㅁ','מ'],['ㅂ ㅍ','פּ'],['ㅇ','נג']])}
+  </section>`;
+}
+
+/* ---------- ניתוב ואירועים ---------- */
+function render(){
+  ({home,unit:unitView,quiz:quizView,result:resultView,flash:flashView,abc:abcView}[V.name]||home)();
+  app.innerHTML=heWrap(app.innerHTML);
+}
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='say')say(b.dataset.t);
+  else if(a==='peek'){b.classList.toggle('open');if(b.classList.contains('open'))say(b.dataset.t);}
+  else if(a==='home')go({name:'home'});
+  else if(a==='unit')go({name:'unit',id:b.dataset.id,i:0});
+  else if(a==='card')go({name:'unit',id:V.id,i:+b.dataset.i});
+  else if(a==='quiz')startUnitQuiz(b.dataset.id);
+  else if(a==='exam')startExam();
+  else if(a==='place')startPlace();
+  else if(a==='abc')go({name:'abc'});
+  else if(a==='flash')startFlash(false);
+  else if(a==='flash-unknown')startFlash(true);
+  else if(a==='ans'){const q=Q.qs[Q.i];if(q.done)return;q.chosen=+b.dataset.k;finish(q,q.opts[q.chosen].ok);render();}
+  else if(a==='pick'){const q=Q.qs[Q.i],j=+b.dataset.k,p=q.pick.indexOf(j);if(p>=0)q.pick.splice(p,1);else q.pick.push(j);render();}
+  else if(a==='reset'){Q.qs[Q.i].pick=[];render();}
+  else if(a==='check'){const q=Q.qs[Q.i];finish(q,q.pick.every((j,pos)=>q.items[j].i===pos));render();}
+  else if(a==='next'){if(Q.i<Q.qs.length-1){Q.i++;render();window.scrollTo(0,0);}else go({name:'result'});}
+  else if(a==='fc-flip'){F.flip=true;render();}
+  else if(a==='fc-dir'){S.fcDir=b.dataset.d;save();F.flip=false;render();}
+  else if(a==='fc-yes'||a==='fc-no'){S.fc[ALLW[F.deck[F.i]].w[0]]=a==='fc-yes'?1:0;save();F.i++;F.flip=false;render();}
+});
+
+/* שמירת המצב גם כשהדף מתעדכן לגרסה חדשה */
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({S}));
+function boot(d){if(d&&d.S)S=Object.assign(S,d.S);render();}
+if(hot&&hot.ready)hot.ready(boot);else boot((hot&&hot.data)||{});
+</script>
+</body>
+</html>
